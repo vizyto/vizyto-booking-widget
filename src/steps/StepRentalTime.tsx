@@ -166,7 +166,7 @@ export function StepRentalTime({
 
       <div class="vz-field vz-cal-field">
         <div class="vz-label"><Calendar size={15} /> {isRange ? 'Dzień odbioru' : 'Termin'}</div>
-        <MonthCalendar days={days} counts={counts} date={date} onPickDate={onPickDate} mark={dayMarks.tile} levelOf={dayLevel} />
+        <MonthCalendar days={days} counts={counts} date={date} onPickDate={onPickDate} mark={dayMarks.tile} levelOf={dayLevel} freeLabel={dayLevel ? 'wolny termin' : undefined} />
       </div>
       {/* The 30-day note of the marks sits in the booking summary, next to the price (#430). */}
 
