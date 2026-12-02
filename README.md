@@ -5,8 +5,10 @@ WordPress, czysty HTML), niezależnie od hostingu. Preact + Shadow DOM (pełna
 izolacja od CSS/JS strony hosta), single-file IIFE. Wygląd 1:1 z aplikacją
 Vizyto („Czysty miesiąc”, vizyto #1168) - segmentowany pasek „KROK X Z N”,
 wypełnienia zamiast ramek, kafle wyboru z kółkiem radio, lepkie „Dalej”, sam
-miesiąc z okrągłymi dniami i paskiem dostępności, godziny jako pigułki w grupach
-Rano / Popołudnie / Wieczór, czcionka
+miesiąc z okrągłymi dniami i paskiem dostępności (w wizycie dzień wybrany przez
+klienta zwija miesiąc do jego tygodnia, a tytuł miesiąca rozwija go z powrotem,
+vizyto #1189; w oknie nagłówek dnia zostaje nad przewijanymi godzinami),
+godziny jako pigułki w grupach Rano / Popołudnie / Wieczór, czcionka
 Poppins (albo czcionka stylu strony), motyw jasny/ciemny/auto.
 
 Poradnik osadzania: <https://vizyto.com/blog/widget-rezerwacji-na-strone-internetowa>
@@ -689,7 +691,7 @@ przepływ offline:
     rezerwacja idzie bez kroku „Nagroda”.
 
 `scripts/mock-harness.html` przyjmuje te same dźwignie w adresie:
-`?business=680` (albo `471`, `472`), `?signedIn=1` (sesja bez kodu SMS), `?theme=dark`, `?prefillClass=41`,
+`?business=680` (albo `471`, `472`), `?signedIn=1` (sesja bez kodu SMS), `?launcher=1` (przycisk i okno zamiast wstawki), `?theme=dark`, `?prefillClass=41`,
 `?prefillSession=901`, `?prefillService=1`, `?prefillResource=31`, `?prefillRentalType=7`,
 `?prefillKind=rental` (albo `table`), `?onlyServices=1`, `?createRefusal=HTTP_502`, `?failRewardQuote=4701`,
 `?claimRefusal=REWARD_CLAIM_LIMIT`, `?slowLoyalty=card` (albo `reread`), `?brokenLoyalty=entry`, a do tego `?oneRental=7` (albo `8`): biznes

@@ -45,8 +45,11 @@
   // ?fontPack=<id> render a site style from the builder, to check the look with
   // any accent and typeface.
   var hex = function (k) { return q.get(k) ? '#' + q.get(k) : undefined; };
+  // ?launcher=1 mounts the floating button and its window instead of the inline
+  // embed (the sticky day heading of #1189 lives only in the window).
+  var inline = q.get('launcher') ? undefined : '#booking';
   VizytoBooking.mount({
-    businessId: Number(q.get('business')) || 24, siteKey: 'pk_test', apiBase: 'mock', inline: '#booking',
+    businessId: Number(q.get('business')) || 24, siteKey: 'pk_test', apiBase: 'mock', inline: inline,
     prefill: Object.keys(prefill).length ? prefill : undefined,
     token: signedIn ? 'mock-token' : undefined, userId: signedIn ? 555 : undefined, theme: theme,
     accent: hex('accent'), accentLight: hex('accentLight'), accentDark: hex('accentDark'), onAccent: hex('onAccent'),

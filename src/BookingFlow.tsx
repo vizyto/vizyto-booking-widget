@@ -825,6 +825,16 @@ export function BookingFlow({
   const [serviceCategory, setServiceCategory] = useState<number | 'all' | null>(null)
   const detailsService = detailsId != null ? services.find((s) => s.id === detailsId) : undefined
   const [date, setDate] = useState('')
+  // The visit calendar folded to the week of a tapped day (vizyto #1189). Kept here,
+  // so the details step and back return to the strip; a day the flow picks itself
+  // (the first free day, a seed) leaves the month open.
+  const [calendarCollapsed, setCalendarCollapsed] = useState(false)
+  const [tappedDate, setTappedDate] = useState('')
+  useEffect(() => {
+    if (date) return
+    setCalendarCollapsed(false)
+    setTappedDate('')
+  }, [date])
   const [slotKey, setSlotKey] = useState('')
   const [counts, setCounts] = useState<DayCounts>({})
   const [slots, setSlots] = useState<Slots>([])
@@ -3958,7 +3968,12 @@ export function BookingFlow({
             loading={loadingSlots}
             timezone={business.timezone}
             selectedSlot={slotKey}
-            onPickDate={(d) => { setDate(d); setSlotKey(''); clearSlotPin() }}
+            onPickDate={(d) => { setDate(d); setTappedDate(d); setSlotKey(''); clearSlotPin() }}
+            calendarCollapsed={calendarCollapsed}
+            // A month the customer unfolded by hand is theirs, so its title keeps the
+            // fold toggle even for a day the flow found ("najbliższy wolny termin").
+            onCalendarCollapsedChange={(c) => { setCalendarCollapsed(c); if (!c) setTappedDate(date) }}
+            calendarCanCollapse={!!date && date === tappedDate}
             onPickSlot={(key) => {
               // A refinement belongs to the hour it was made at: the pinned person
               // may simply be busy at the new one, while availability stayed
