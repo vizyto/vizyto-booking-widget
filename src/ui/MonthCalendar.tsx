@@ -34,6 +34,7 @@ export function MonthCalendar({
   mark,
   emptyTappable = false,
   levelOf = availabilityLevel,
+  freeLabel,
 }: {
   /** The bookable horizon, ordered YYYY-MM-DD. */
   days: string[]
@@ -53,6 +54,12 @@ export function MonthCalendar({
    * or 1) passes its own reading.
    */
   levelOf?: (count: number | undefined) => AvailabilityLevel
+  /**
+   * What a screen reader hears on a free day when the count is not a number of free
+   * starts (a rental by the day: "wolny termin", vizyto #1186), instead of the bar's
+   * "dużo wolnych terminów". Default: the bar's level.
+   */
+  freeLabel?: string
 }) {
   const months = useMemo(() => horizonMonths(days), [days])
   const inHorizon = useMemo(() => new Set(days), [days])
@@ -127,7 +134,12 @@ export function MonthCalendar({
           const level = levelOf(counts[d])
           const badge = badgeOf(d)
           const active = d === date
-          const spoken = `${upperFirst(fullDate(d))}${ok && level !== 'none' ? `, ${BAR_LABELS[level]}` : ''}${badge ? `, promocja ${badge}` : ''}`
+          // A greyed-out day of the horizon has nothing free (vizyto #1186): the grey alone
+          // says nothing to a screen reader. Days outside the horizon stay unnamed.
+          const availability = ok
+            ? (level !== 'none' ? `, ${freeLabel ?? BAR_LABELS[level]}` : '')
+            : inHorizon.has(d) ? ', brak wolnych terminów' : ''
+          const spoken = `${upperFirst(fullDate(d))}${availability}${badge ? `, promocja ${badge}` : ''}`
           return (
             <button
               class={`vz-mday${active ? ' active' : ''}`}
