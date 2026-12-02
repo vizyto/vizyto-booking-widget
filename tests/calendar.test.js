@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { DAY_PARTS, availabilityLevel, dayPartIndex, horizonMonths, monthCells } from '../src/calendar.ts'
+import { DAY_PARTS, availabilityLevel, canShiftWeek, dayPartIndex, horizonMonths, monthCells, shiftWeek, weekDates, weekHolds, weekMonthAnchor, weekStartOf } from '../src/calendar.ts'
 
 describe('availabilityLevel: the bar of a calendar day', () => {
   test('the app\'s thresholds: 12 and 5 free starts', () => {
@@ -52,5 +52,35 @@ describe('day parts: one wording and one pair of split points with the app', () 
     expect([0, 11].map(dayPartIndex)).toEqual([0, 0])
     expect([12, 17].map(dayPartIndex)).toEqual([1, 1])
     expect([18, 23].map(dayPartIndex)).toEqual([2, 2])
+  })
+})
+
+describe('the week strip (vizyto #1189)', () => {
+  test('a week starts on Monday, also across a month and a year', () => {
+    expect(weekStartOf('2026-12-09')).toBe('2026-12-07')
+    expect(weekStartOf('2026-12-07')).toBe('2026-12-07')
+    expect(weekStartOf('2026-12-13')).toBe('2026-12-07')
+    expect(weekStartOf('2027-01-01')).toBe('2026-12-28')
+    expect(weekDates('2026-12-28')).toEqual(['2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02', '2027-01-03'])
+  })
+  test('a week holds its seven days and nothing else', () => {
+    expect(weekHolds('2026-12-07', '2026-12-07')).toBe(true)
+    expect(weekHolds('2026-12-07', '2026-12-13')).toBe(true)
+    expect(weekHolds('2026-12-07', '2026-12-14')).toBe(false)
+    expect(weekHolds('2026-12-07', '2026-12-06')).toBe(false)
+    expect(shiftWeek('2026-12-28', 1)).toBe('2027-01-04')
+  })
+  test('the strip pages only over weeks that hold a horizon day', () => {
+    const days = ['2026-12-02', '2026-12-03', '2026-12-31']
+    expect(canShiftWeek('2026-12-07', -1, days)).toBe(true)
+    expect(canShiftWeek('2026-11-30', -1, days)).toBe(false)
+    expect(canShiftWeek('2026-12-21', 1, days)).toBe(true)
+    expect(canShiftWeek('2026-12-28', 1, days)).toBe(false)
+    expect(canShiftWeek('2026-12-07', 1, [])).toBe(false)
+  })
+  test('the strip is named after the picked day, else after its Thursday', () => {
+    expect(weekMonthAnchor('2026-11-30', '2026-11-30')).toBe('2026-11-30')
+    expect(weekMonthAnchor('2026-11-30', '2026-12-09')).toBe('2026-12-03')
+    expect(weekMonthAnchor('2026-12-28', '')).toBe('2026-12-31')
   })
 })

@@ -30,6 +30,9 @@ export function StepDateTime({
   emptyReason,
   onCheckAll,
   promoBadges,
+  calendarCollapsed = false,
+  onCalendarCollapsedChange,
+  calendarCanCollapse = false,
 }: {
   days: string[]
   counts: DayCounts
@@ -78,6 +81,14 @@ export function StepDateTime({
    * (the cart's price and its 30-day price), which the booking summary carries.
    */
   promoBadges?: PromoBadges | null
+  /**
+   * The month folded to the week strip of the tapped day (vizyto #1189). The flow
+   * keeps the state, so the strip is still there after the next step and back.
+   */
+  calendarCollapsed?: boolean
+  onCalendarCollapsedChange?: (collapsed: boolean) => void
+  /** The picked day is one the customer tapped, so the open month's title can fold it. */
+  calendarCanCollapse?: boolean
 }) {
   const [editingWho, setEditingWho] = useState(false)
   const inHorizon = useMemo(() => new Set(days), [days])
@@ -122,7 +133,18 @@ export function StepDateTime({
       )}
 
       {/* The 30-day note of the marks sits in the booking summary, next to the price (#430). */}
-      <MonthCalendar days={days} counts={counts} date={date} onPickDate={onPickDate} mark={dayMarks.tile} />
+      {/* A day the customer taps folds the month to its week, so the picked date and
+          the hours share a phone screen; a day the flow picked leaves the month open. */}
+      <MonthCalendar
+        days={days}
+        counts={counts}
+        date={date}
+        onPickDate={onPickDate}
+        mark={dayMarks.tile}
+        collapsed={calendarCollapsed}
+        onCollapsedChange={onCalendarCollapsedChange}
+        canCollapse={calendarCanCollapse}
+      />
 
       {!date ? (
         <div style="margin-top:20px;text-align:center;">
@@ -175,7 +197,7 @@ export function StepDateTime({
         </div>
       ) : (
         <>
-          <DayHeading date={date} count={slots.length} />
+          <DayHeading date={date} count={slots.length} sticky />
           {groups.map((g) => {
             // Each promoted slot carries its corner badge; a section with one
             // leaves room above its rows for it.

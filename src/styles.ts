@@ -507,11 +507,26 @@ export const css = `
 .vz-cta-cfg .vz-link { font-size: 12px; }
 
 /* ---- DATE: the month calendar ------------------------------------------ */
-/* A whole month of round day cells on the fill, no frames, no week strip and no
-   view tabs (ui/MonthCalendar). */
+/* A whole month of round day cells on the fill, no frames and no view tabs
+   (ui/MonthCalendar). The visit step folds it to the week of a tapped day
+   (vizyto #1189). */
 .vz-mon { display: flex; flex-direction: column; gap: 12px; }
 .vz-mon-head { display: flex; align-items: center; gap: 8px; }
 .vz-mon-title { flex: 1 1 auto; min-width: 0; font-size: 18px; font-weight: 600; line-height: 1.3; letter-spacing: -.01em; }
+/* The month title as the fold toggle: the chevron points down on the strip, up on the open month. */
+.vz-mon-toggle {
+  display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-height: 44px; margin: -6px 0; padding: 0;
+  border: 0; border-radius: 8px; background: none; color: inherit; cursor: pointer;
+  font: inherit; letter-spacing: inherit; text-align: left;
+  transition: transform var(--vz-dur-out);
+}
+.vz-mon-toggle span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vz-mon-toggle:active { transform: scale(.98); }
+.vz-mon-toggle:focus-visible { outline: 2px solid var(--vz-accent); outline-offset: 2px; }
+.vz-mon-cv { flex: 0 0 auto; color: var(--vz-text-muted); transition: transform var(--vz-dur-out) var(--vz-ease-out); }
+.vz-mon-cv.up { transform: rotate(180deg); }
+/* A day that comes into a folding calendar (a new week of the strip, the rest of the month) fades in. */
+.vz-mday-in { animation: vz-fade var(--vz-dur-in) var(--vz-ease-out) backwards; }
 .vz-mon-nav {
   width: 44px; height: 44px; flex: 0 0 auto; display: grid; place-items: center; padding: 0;
   border: 0; border-radius: 50%; background: var(--vz-fill); color: var(--vz-text); cursor: pointer;
@@ -556,6 +571,17 @@ export const css = `
 .vz-dayhead { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 22px; }
 .vz-dayhead-t { min-width: 0; font-size: 15px; font-weight: 600; line-height: 1.35; }
 .vz-dayhead-n { flex: 0 0 auto; font-size: 12.5px; color: var(--vz-text-muted); }
+/* In the window the heading of the visit step stays over the hours while they
+   scroll (vizyto #1189). The body's 18px top padding counts in the offset; the
+   padding and the negative margins keep the layout of a plain heading. An inline
+   embed scrolls with its page and keeps the heading in place. */
+.vz-overlay .vz-dayhead.stick {
+  position: sticky; top: -18px; z-index: 2;
+  margin: 14px -18px -8px; padding: 8px 18px; background: var(--vz-surface);
+}
+/* A control focused while moving up through the hours scrolls into view below the
+   heading, never under it (WCAG 2.4.11). */
+.vz-overlay .vz-dayhead.stick ~ * button, .vz-overlay .vz-dayhead.stick ~ button { scroll-margin-top: 52px; }
 
 /* ---- SLOT GROUPS ------------------------------------------------------- */
 /* Hour pills under "Rano / Popołudnie / Wieczór": four columns in a panel, more
